@@ -1,7 +1,3 @@
-Coloque aqui a imagem oficial da logo com o nome:
+Pasta reservada para imagens do sistema.
 
-```
-cacau-show-logo.jpg
-```
-
-O sistema usa esse arquivo no menu lateral e na tela de login. Enquanto o arquivo nao existir, ele mostra a marca em texto.
+O sistema utiliza uma identificacao visual neutra e nao depende de logotipo.
