@@ -58,7 +58,7 @@ npm run dev
 
 Usuario inicial:
 
-- Login: `admin`
+- Login: `admim`
 - Senha: `123456`
 
 O banco SQLite sera criado automaticamente em `data/caixa.sqlite`.

@@ -163,13 +163,13 @@ async function initDatabase() {
     await run('ALTER TABLE inventory_entries ADD COLUMN unit_discount REAL NOT NULL DEFAULT 0');
   }
 
-  const adminUsername = process.env.ADMIN_USERNAME || 'rayssa';
-  const adminPassword = process.env.ADMIN_PASSWORD || '210724';
+  const adminUsername = process.env.ADMIN_USERNAME || 'admim';
+  const adminPassword = process.env.ADMIN_PASSWORD || '123456';
   const existingAdmin = await get('SELECT id FROM users WHERE username = ?', [adminUsername]);
   if (!existingAdmin) {
     const passwordHash = await bcrypt.hash(adminPassword, 10);
     await run('INSERT INTO users (name, username, password_hash, role) VALUES (?, ?, ?, ?)', [
-      process.env.ADMIN_NAME || 'Rayssa',
+      process.env.ADMIN_NAME || 'Administrador',
       adminUsername,
       passwordHash,
       'admin'
