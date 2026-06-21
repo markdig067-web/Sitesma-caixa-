@@ -1,0 +1,81 @@
+<%- include('partials/header') %>
+<%
+  const formatQuantity = (value) => Number(value || 0).toLocaleString('pt-BR', {
+    minimumFractionDigits: 0,
+    maximumFractionDigits: 3
+  });
+%>
+<section class="page-title">
+  <div>
+    <p class="muted">Estoque</p>
+    <h1>Lista de reposicao</h1>
+  </div>
+  <button type="button" class="print-hide" onclick="window.print()">Imprimir</button>
+</section>
+
+<section class="stats-grid">
+  <article class="stat">
+    <span>Produtos</span>
+    <strong><%= summary.items %></strong>
+    <p>Abaixo do estoque minimo</p>
+  </article>
+  <article class="stat">
+    <span>Quantidade a repor</span>
+    <strong><%= formatQuantity(summary.quantity) %></strong>
+    <p>Soma das unidades faltantes</p>
+  </article>
+  <article class="stat">
+    <span>Custo previsto</span>
+    <strong><%= money(summary.cost) %></strong>
+    <p>Quantidade vezes preco de custo</p>
+  </article>
+</section>
+
+<section class="panel print-sheet">
+  <div class="panel-head">
+    <h2>Itens para comprar</h2>
+    <a class="print-hide" href="/products">Ajustar minimos</a>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Produto</th>
+          <th>Codigo</th>
+          <th>Estoque</th>
+          <th>Minimo</th>
+          <th>Repor</th>
+          <th>Custo un.</th>
+          <th>Total</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% products.forEach((product) => { %>
+          <tr>
+            <td><%= product.name %></td>
+            <td><%= product.sku || '-' %></td>
+            <td><%= formatQuantity(product.stock) %></td>
+            <td><%= formatQuantity(product.min_stock) %></td>
+            <td><strong><%= formatQuantity(product.replenish_quantity) %></strong></td>
+            <td><%= money(product.cost) %></td>
+            <td><strong><%= money(product.replenish_cost) %></strong></td>
+          </tr>
+        <% }) %>
+        <% if (!products.length) { %>
+          <tr><td colspan="7">Nenhum produto precisa de reposicao agora.</td></tr>
+        <% } %>
+      </tbody>
+      <% if (products.length) { %>
+        <tfoot>
+          <tr>
+            <th colspan="4">Total</th>
+            <th><%= formatQuantity(summary.quantity) %></th>
+            <th></th>
+            <th><%= money(summary.cost) %></th>
+          </tr>
+        </tfoot>
+      <% } %>
+    </table>
+  </div>
+</section>
+<%- include('partials/footer') %>

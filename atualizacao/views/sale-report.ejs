@@ -1,0 +1,54 @@
+<%- include('partials/header') %>
+<section class="page-title print-hide">
+  <div>
+    <p class="muted">Relatorio de venda</p>
+    <h1>Venda #<%= sale.id %></h1>
+  </div>
+  <button type="button" onclick="window.print()">Imprimir</button>
+</section>
+
+<section class="panel print-sheet">
+  <div class="print-title">
+    <h1>Venda #<%= sale.id %></h1>
+    <p><%= new Date(sale.created_at).toLocaleString('pt-BR') %></p>
+  </div>
+
+  <div class="summary-list">
+    <span>Total <strong><%= money(sale.total) %></strong></span>
+    <span>Custo <strong><%= money(totalCost) %></strong></span>
+    <span>Lucro <strong><%= money(profit) %></strong></span>
+    <span>Margem <strong><%= Number(profitPercent || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) %>%</strong></span>
+    <span>Pagamento <strong><%= sale.payment_method %></strong></span>
+    <span>Operador <strong><%= sale.user_name %></strong></span>
+    <% if (sale.note) { %><span>Observacao <strong><%= sale.note %></strong></span><% } %>
+  </div>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>Produto</th><th>Qtd.</th><th>Valor unit.</th><th>Custo un.</th><th>Custo total</th><th>Lucro</th><th>Subtotal</th></tr>
+      </thead>
+      <tbody>
+        <% items.forEach((item) => { %>
+          <tr>
+            <td>
+              <%= item.product_name %><%= item.is_combo ? ' [Combo]' : '' %>
+              <% if (item.sku) { %><br><span class="muted">Codigo: <%= item.sku %></span><% } %>
+            </td>
+            <td><%= item.quantity %></td>
+            <td><%= money(item.unit_price) %></td>
+            <td><%= money(item.unit_cost) %></td>
+            <td><%= money(item.total_cost) %></td>
+            <td><%= money(item.profit) %></td>
+            <td><%= money(item.subtotal) %></td>
+          </tr>
+        <% }) %>
+        <% if (!items.length) { %><tr><td colspan="7">Sem itens nessa venda.</td></tr><% } %>
+      </tbody>
+      <tfoot>
+        <tr><th colspan="4">Totais</th><th><%= money(totalCost) %></th><th><%= money(profit) %></th><th><%= money(sale.total) %></th></tr>
+      </tfoot>
+    </table>
+  </div>
+</section>
+<%- include('partials/footer') %>

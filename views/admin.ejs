@@ -1,0 +1,54 @@
+<%- include('partials/header') %>
+<section class="page-title">
+  <div>
+    <p class="muted">Admin</p>
+    <h1>Manutencao do sistema</h1>
+  </div>
+</section>
+
+<section class="stats-grid">
+  <article class="stat">
+    <span>Usuarios</span>
+    <strong><%= stats.users_count %></strong>
+    <p>Acessos cadastrados</p>
+  </article>
+  <article class="stat">
+    <span>Produtos</span>
+    <strong><%= stats.products_count %></strong>
+    <p>Itens ativos</p>
+  </article>
+  <article class="stat">
+    <span>Combos</span>
+    <strong><%= stats.combos_count %></strong>
+    <p>Cestas e promocoes</p>
+  </article>
+</section>
+
+<section class="grid two">
+  <article class="panel">
+    <h2>Seguranca</h2>
+    <div class="summary-list">
+      <% checks.forEach((check) => { %>
+        <span><%= check.label %> <strong><%= check.ok ? 'OK' : 'Ajustar' %></strong></span>
+      <% }) %>
+    </div>
+  </article>
+
+  <article class="panel">
+    <h2>Sistema</h2>
+    <div class="summary-list">
+      <span>Node.js <strong><%= nodeVersion %></strong></span>
+      <span>Projeto <strong><%= projectPath %></strong></span>
+      <span>Vendas registradas <strong><%= stats.sales_count %></strong></span>
+    </div>
+  </article>
+</section>
+
+<section class="panel">
+  <h2>Codigo fonte</h2>
+  <p class="muted note">
+    Por seguranca, o sistema nao permite editar arquivos do codigo fonte pelo navegador. Alteracoes devem ser feitas
+    direto na pasta do projeto, com acesso ao computador, para evitar que uma invasao vire controle total da maquina.
+  </p>
+</section>
+<%- include('partials/footer') %>

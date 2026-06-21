@@ -1,0 +1,20 @@
+{
+  "name": "sistema-caixa-simples",
+  "version": "1.0.0",
+  "description": "Sistema simples de controle de caixa com Node.js, Express e SQLite.",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "security-check": "node scripts/security-check.js"
+  },
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "ejs": "^3.1.10",
+    "express": "^4.19.2",
+    "express-session": "^1.18.0",
+    "fast-xml-parser": "^4.5.0",
+    "multer": "^1.4.5-lts.1",
+    "sqlite3": "^5.1.7"
+  }
+}

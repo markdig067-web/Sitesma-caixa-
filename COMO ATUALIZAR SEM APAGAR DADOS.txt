@@ -1,0 +1,40 @@
+COMO ATUALIZAR O SISTEMA SEM APAGAR ESTOQUE E DADOS
+
+Os dados do sistema ficam na pasta:
+
+data
+
+Dentro dela fica o banco:
+
+data\caixa.sqlite
+
+Para atualizar o notebook sem apagar estoque, vendas, usuarios e caixa:
+
+1. No computador onde o sistema esta atualizado, abra:
+
+Criar pacote de atualizacao.bat
+
+2. Ele vai criar o arquivo:
+
+atualizacao-sistema-caixa.zip
+
+3. Leve esse ZIP para o notebook que sera atualizado.
+
+4. Feche o sistema no notebook antes de atualizar.
+
+5. Extraia o conteudo do ZIP por cima da pasta atual do sistema.
+
+Exemplo:
+
+C:\Users\USER\Desktop\sistema-cixa
+
+6. Quando o Windows perguntar se deseja substituir arquivos, escolha sim.
+
+IMPORTANTE:
+
+- Nao apague a pasta data do notebook.
+- Nao copie a pasta data de outro computador por cima.
+- O ZIP de atualizacao ja foi criado sem a pasta data.
+- Assim o sistema muda, mas os dados do notebook continuam.
+
+Se quiser fazer uma seguranca extra antes de atualizar, copie a pasta data para outro lugar.

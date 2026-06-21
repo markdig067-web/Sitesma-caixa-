@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Cacau Show - Caixa</title>
+    <link rel="stylesheet" href="/css/styles.css">
+  </head>
+  <body>
+    <aside class="sidebar">
+      <div class="brand">
+        <img class="brand-logo" src="/img/cacau-show-logo.jpg" alt="Cacau Show" onerror="this.style.display='none'">
+        <span class="brand-fallback">Cacau Show</span>
+        <span class="brand-subtitle">Caixa</span>
+      </div>
+      <nav>
+        <a href="/">Inicio</a>
+        <a href="/sales/new">Nova venda</a>
+        <a href="/products">Produtos</a>
+        <a href="/stock">Entrada estoque</a>
+        <a href="/replenishment">Reposicao</a>
+        <a href="/cash">Caixa</a>
+        <a href="/reports">Relatorio</a>
+        <% if (user && user.role === 'admin') { %>
+          <a href="/admin">Admin</a>
+        <% } %>
+      </nav>
+      <form action="/logout" method="post">
+        <input type="hidden" name="_csrf" value="<%= typeof csrfToken === 'undefined' ? '' : csrfToken %>">
+        <button class="ghost-button" type="submit">Sair</button>
+      </form>
+    </aside>
+    <main class="main">
+      <header class="topbar">
+        <div>
+          <p class="muted">Operador</p>
+          <strong><%= user ? user.name : 'Visitante' %></strong>
+        </div>
+      </header>
+      <% if (success) { %><div class="alert success"><%= success %></div><% } %>
+      <% if (error) { %><div class="alert error"><%= error %></div><% } %>

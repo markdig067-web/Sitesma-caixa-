@@ -1,0 +1,68 @@
+<%- include('partials/header') %>
+<section class="page-title">
+  <div>
+    <p class="muted">Vendas</p>
+    <h1>Nova venda</h1>
+  </div>
+  <a class="button secondary" href="/cash"><%= openCash ? 'Caixa aberto' : 'Abrir caixa' %></a>
+</section>
+
+<section class="panel">
+  <% if (!openCash) { %>
+    <div class="empty-state">
+      <h2>Caixa fechado</h2>
+      <p>Abra o caixa antes de registrar vendas.</p>
+      <a class="button" href="/cash">Abrir caixa</a>
+    </div>
+  <% } else { %>
+    <form action="/sales" method="post" class="sale-form" data-sale-form>
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <div class="sale-head">
+        <label>
+          Forma de pagamento
+          <select name="payment_method">
+            <option value="dinheiro">Dinheiro</option>
+            <option value="pix">Pix</option>
+            <option value="debito">Debito</option>
+            <option value="credito">Credito</option>
+            <option value="ticket">Ticket</option>
+          </select>
+        </label>
+        <label>
+          Observacao
+          <input name="note" placeholder="Opcional">
+        </label>
+      </div>
+
+      <div class="table-wrap">
+        <table class="sale-table">
+          <thead><tr><th>Produto</th><th>Qtd.</th><th>Subtotal</th><th></th></tr></thead>
+          <tbody data-items>
+            <tr data-row>
+              <td>
+                <select name="product_id" data-product required autofocus>
+                  <option value="">Selecione</option>
+                  <% products.forEach((product) => { %>
+                    <option value="<%= product.id %>" data-sku="<%= product.sku || '' %>" data-price="<%= product.price %>" data-stock="<%= product.available_stock %>">
+                      <%= product.name %><%= product.is_combo ? ' [Combo]' : '' %> - <%= money(product.price) %> (<%= product.available_stock %> disp.)
+                    </option>
+                  <% }) %>
+                </select>
+              </td>
+              <td><input name="quantity" data-quantity type="number" min="0.001" step="0.001" value="1"></td>
+              <td data-subtotal>R$ 0,00</td>
+              <td><button class="icon-button" type="button" data-remove>x</button></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="sale-footer">
+        <button type="button" class="secondary" data-add-item>Adicionar item</button>
+        <strong>Total: <span data-total>R$ 0,00</span></strong>
+        <button type="submit">Finalizar venda</button>
+      </div>
+    </form>
+  <% } %>
+</section>
+<%- include('partials/footer') %>

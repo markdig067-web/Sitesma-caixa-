@@ -1,0 +1,110 @@
+<%- include('partials/header') %>
+<%
+  const currentProfitMargin = typeof profitMargin === 'undefined' ? 22 : Number(profitMargin || 0);
+  const currentProfitAmount = typeof profitAmount === 'undefined'
+    ? Number(summary.sales_total || 0) * (currentProfitMargin / 100)
+    : Number(profitAmount || 0);
+  const currentTotalCost = typeof totalCost === 'undefined' ? 0 : Number(totalCost || 0);
+  const currentRealProfit = typeof realProfit === 'undefined' ? 0 : Number(realProfit || 0);
+%>
+<section class="page-title">
+  <div>
+    <p class="muted">Relatorio</p>
+    <h1>Movimento diario</h1>
+  </div>
+  <form class="date-filter" method="get" action="/reports">
+    <label>Data<input name="date" type="date" value="<%= date %>"></label>
+    <label>Margem (%)<input name="profit_margin" type="number" min="0" step="0.01" value="<%= currentProfitMargin %>"></label>
+    <button type="submit">Filtrar</button>
+  </form>
+</section>
+
+<section class="stats-grid">
+  <article class="stat">
+    <span>Vendas</span>
+    <strong><%= summary.sales_count %></strong>
+    <p>Total do dia</p>
+  </article>
+  <article class="stat">
+    <span>Faturamento</span>
+    <strong><%= money(summary.sales_total) %></strong>
+    <p>Somando todas as formas</p>
+  </article>
+  <article class="stat">
+    <span>Custo</span>
+    <strong><%= money(currentTotalCost) %></strong>
+    <p>Com base no custo atual</p>
+  </article>
+  <article class="stat">
+    <span>Lucro real</span>
+    <strong><%= money(currentRealProfit) %></strong>
+    <p>Faturamento menos custo</p>
+  </article>
+  <article class="stat">
+    <span>Lucro estimado</span>
+    <strong><%= money(currentProfitAmount) %></strong>
+    <p>Referencia de <%= currentProfitMargin %>%</p>
+  </article>
+</section>
+
+<section class="grid two">
+  <article class="panel">
+    <h2>Por pagamento</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Forma</th><th>Qtd.</th><th>Total</th></tr></thead>
+        <tbody>
+          <% byPayment.forEach((row) => { %>
+            <tr><td><%= row.payment_method %></td><td><%= row.count %></td><td><%= money(row.total) %></td></tr>
+          <% }) %>
+          <% if (!byPayment.length) { %><tr><td colspan="3">Sem vendas na data.</td></tr><% } %>
+        </tbody>
+      </table>
+    </div>
+  </article>
+
+  <article class="panel">
+    <h2>Caixas do dia</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>ID</th><th>Status</th><th>Esperado</th><th>Diferenca</th></tr></thead>
+        <tbody>
+          <% closedCash.forEach((cash) => { %>
+            <tr>
+              <td>#<%= cash.id %></td>
+              <td><%= cash.status %></td>
+              <td><%= cash.expected_amount === null ? '-' : money(cash.expected_amount) %></td>
+              <td><%= cash.difference === null ? '-' : money(cash.difference) %></td>
+            </tr>
+          <% }) %>
+          <% if (!closedCash.length) { %><tr><td colspan="4">Nenhum caixa nessa data.</td></tr><% } %>
+        </tbody>
+      </table>
+    </div>
+  </article>
+</section>
+
+<section class="panel">
+  <h2>Vendas do dia</h2>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>ID</th><th>Total</th><th>Custo</th><th>Lucro</th><th>Pagamento</th><th>Operador</th><th>Horario</th><th>Acoes</th></tr></thead>
+      <tbody>
+        <% sales.forEach((sale) => { %>
+          <tr>
+            <td>#<%= sale.id %></td>
+            <td><%= money(sale.total) %></td>
+            <td><%= money(sale.total_cost) %></td>
+            <td><%= money(sale.profit) %></td>
+            <td><%= sale.payment_method %></td>
+            <td><%= sale.user_name %></td>
+            <td><%= new Date(sale.created_at).toLocaleString('pt-BR') %></td>
+            <td><a class="button small secondary" href="/reports/sales/<%= sale.id %>" target="_blank">Imprimir</a></td>
+          </tr>
+        <% }) %>
+        <% if (!sales.length) { %><tr><td colspan="8">Nenhuma venda encontrada.</td></tr><% } %>
+      </tbody>
+    </table>
+  </div>
+</section>
+<%- include('partials/footer') %>

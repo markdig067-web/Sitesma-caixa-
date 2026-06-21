@@ -1,0 +1,110 @@
+<%- include('partials/header') %>
+<%
+  const entryPrice = (entry) => Number(entry.unit_price || entry.unit_cost || 0);
+  const discountPercent = (entry) => {
+    const price = entryPrice(entry);
+    if (price <= 0) return 0;
+    return (Number(entry.unit_discount || 0) / price) * 100;
+  };
+  const totalEntryPrice = (entry) => entryPrice(entry) * Number(entry.quantity || 0);
+  const totalEntryDiscount = (entry) => Number(entry.unit_discount || 0) * Number(entry.quantity || 0);
+%>
+<section class="page-title">
+  <div>
+    <p class="muted">Estoque</p>
+    <h1>Entrada de mercadorias</h1>
+  </div>
+</section>
+
+<section class="stats-grid">
+  <article class="stat">
+    <span>Total sem desconto</span>
+    <strong><%= money(resellerSummary.grossTotal) %></strong>
+    <p>Preco da NF-e nas ultimas entradas</p>
+  </article>
+  <article class="stat">
+    <span>Desconto revendedor</span>
+    <strong><%= money(resellerSummary.discountTotal) %></strong>
+    <p><%= Number(resellerSummary.discountPercent || 0).toFixed(2) %>% de desconto medio</p>
+  </article>
+  <article class="stat">
+    <span>Custo pago</span>
+    <strong><%= money(resellerSummary.costTotal) %></strong>
+    <p>Valor depois do desconto</p>
+  </article>
+</section>
+
+<section class="grid two">
+  <article class="panel">
+    <h2>Importar XML da NF-e</h2>
+    <form action="/stock/nfe" method="post" enctype="multipart/form-data" class="stack">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <label>
+        Arquivo XML
+        <input name="nfe_xml" type="file" accept=".xml,text/xml,application/xml" required>
+      </label>
+      <button type="submit">Importar nota</button>
+    </form>
+    <p class="muted note">
+      O sistema usa o codigo do produto da nota para encontrar o produto cadastrado. Se nao existir,
+      ele cria um novo produto com o nome da NF-e. O desconto de cada item sera abatido no preco de custo.
+    </p>
+  </article>
+
+  <article class="panel">
+    <h2>Entrada manual</h2>
+    <form action="/stock/manual" method="post" class="stack">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <label>
+        Produto
+        <select name="product_id" required autofocus>
+          <option value="">Selecione</option>
+          <% products.forEach((product) => { %>
+            <option value="<%= product.id %>"><%= product.name %> - estoque <%= product.stock %></option>
+          <% }) %>
+        </select>
+      </label>
+      <label>Quantidade<input name="quantity" type="number" min="0.001" step="0.001" required></label>
+      <label>Preco NF-e<input name="unit_price" type="number" min="0" step="0.01" value="0" data-discount-price></label>
+      <label>Desconto revendedor (%)<input name="discount_percent" type="number" min="0" max="100" step="0.01" value="0" data-discount-percent></label>
+      <label>Desconto unitario<input name="unit_discount" type="number" min="0" step="0.01" value="0" data-discount-unit></label>
+      <label>Custo unitario<input name="unit_cost" type="number" min="0" step="0.01" value="0" data-discount-cost></label>
+      <p class="muted note" data-discount-result>Informe o preco da NF-e e o desconto para calcular o custo pago.</p>
+      <button type="submit">Adicionar ao estoque</button>
+    </form>
+  </article>
+</section>
+
+<section class="panel">
+  <div class="panel-head"><h2>Ultimas entradas</h2></div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>Produto</th><th>Qtd.</th><th>Preco</th><th>Total sem desc.</th><th>Desconto revendedor</th><th>Preco de custo</th><th>Origem</th><th>Nota</th><th>Data</th></tr>
+      </thead>
+      <tbody>
+        <% entries.forEach((entry) => { %>
+          <tr>
+            <td><%= entry.product_name %></td>
+            <td><%= entry.quantity %></td>
+            <td><%= money(entryPrice(entry)) %></td>
+            <td><%= money(totalEntryPrice(entry)) %></td>
+            <td><%= money(totalEntryDiscount(entry)) %> (<%= discountPercent(entry).toFixed(2) %>%)</td>
+            <td>
+              <form action="/stock/entries/<%= entry.id %>/cost" method="post" class="inline-form">
+                <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                <input name="unit_cost" type="number" min="0" step="0.01" value="<%= Number(entry.unit_cost || 0).toFixed(2) %>" aria-label="Preco de custo">
+                <button type="submit" class="small secondary">Salvar</button>
+              </form>
+            </td>
+            <td><%= entry.source %></td>
+            <td><%= entry.invoice_number || '-' %></td>
+            <td><%= new Date(entry.created_at).toLocaleString('pt-BR') %></td>
+          </tr>
+        <% }) %>
+        <% if (!entries.length) { %><tr><td colspan="9">Nenhuma entrada registrada.</td></tr><% } %>
+      </tbody>
+    </table>
+  </div>
+</section>
+<%- include('partials/footer') %>

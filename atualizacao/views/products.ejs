@@ -1,0 +1,129 @@
+<%- include('partials/header') %>
+<section class="page-title">
+  <div>
+    <p class="muted">Produtos</p>
+    <h1>Cadastro e estoque</h1>
+  </div>
+</section>
+
+<section class="panel">
+  <h2>Novo produto</h2>
+  <form action="/products" method="post" class="form-grid">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <label>Nome<input name="name" required></label>
+    <label>Codigo<input name="sku"></label>
+    <label>Preco<input name="price" type="number" min="0" step="0.01" required></label>
+    <label>Custo<input name="cost" type="number" min="0" step="0.01" value="0"></label>
+    <label>Estoque<input name="stock" type="number" min="0" step="1" value="0"></label>
+    <label>Minimo<input name="min_stock" type="number" min="0" step="0.001" value="0"></label>
+    <button type="submit">Cadastrar</button>
+  </form>
+</section>
+
+<section class="panel">
+  <h2>Novo combo</h2>
+  <form action="/products/combos" method="post" class="stack" data-combo-form>
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <div class="form-grid combo-main">
+      <label>Nome do combo<input name="name" required></label>
+      <label>Codigo<input name="sku"></label>
+      <label>Preco<input name="price" type="number" min="0" step="0.01" required></label>
+      <button type="submit">Cadastrar combo</button>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Produto do combo</th><th>Qtd.</th><th></th></tr></thead>
+        <tbody data-combo-items>
+          <tr data-combo-row>
+            <td>
+              <select name="component_product_id">
+                <option value="">Selecione</option>
+                <% componentProducts.forEach((product) => { %>
+                  <option value="<%= product.id %>"><%= product.name %> - estoque <%= product.stock %></option>
+                <% }) %>
+              </select>
+            </td>
+            <td><input name="component_quantity" type="number" min="0.001" step="0.001" value="1"></td>
+            <td><button class="icon-button" type="button" data-remove-combo-item>x</button></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="form-actions">
+      <button type="button" class="secondary" data-add-combo-item>Adicionar produto ao combo</button>
+    </div>
+  </form>
+</section>
+
+<section class="panel">
+  <form id="products-bulk-form" action="/products/bulk" method="post">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <div class="panel-head">
+      <h2>Produtos cadastrados</h2>
+      <% if (products.length) { %>
+        <button type="submit">Salvar todas as alteracoes</button>
+      <% } %>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Nome</th><th>Tipo</th><th>Codigo</th><th>Preco</th><th>Custo</th><th>Estoque</th><th>Min.</th><th>Itens do combo</th><th>Acoes</th></tr>
+        </thead>
+        <tbody>
+          <% products.forEach((product) => { %>
+            <tr>
+              <td><input name="products[p<%= product.id %>][name]" value="<%= product.name %>" required></td>
+              <td><%= product.is_combo ? 'Combo' : 'Produto' %></td>
+              <td><input name="products[p<%= product.id %>][sku]" value="<%= product.sku || '' %>"></td>
+              <td><input name="products[p<%= product.id %>][price]" type="number" step="0.01" min="0" value="<%= product.price %>"></td>
+              <td>
+                <% if (product.is_combo) { %>
+                  <%= money(product.cost) %>
+                <% } else { %>
+                  <input name="products[p<%= product.id %>][cost]" type="number" step="0.01" min="0" value="<%= Number(product.cost || 0).toFixed(2) %>">
+                <% } %>
+              </td>
+              <td>
+                <% if (product.is_combo) { %>
+                  -
+                <% } else { %>
+                  <input name="products[p<%= product.id %>][stock]" type="number" step="0.001" min="0" value="<%= Number(product.stock || 0) %>">
+                <% } %>
+              </td>
+              <td>
+                <% if (product.is_combo) { %>
+                  -
+                <% } else { %>
+                  <input name="products[p<%= product.id %>][min_stock]" type="number" step="0.001" min="0" value="<%= product.min_stock %>">
+                <% } %>
+              </td>
+              <td class="muted">
+                <% if (product.combo_items.length) { %>
+                  <%= product.combo_items.map((item) => `${item.quantity}x ${item.component_name}`).join(', ') %>
+                <% } else { %>
+                  -
+                <% } %>
+              </td>
+              <td class="actions">
+                <button type="submit" class="small danger" form="delete-product-<%= product.id %>">Remover</button>
+              </td>
+            </tr>
+          <% }) %>
+          <% if (!products.length) { %><tr><td colspan="9">Cadastre seu primeiro produto.</td></tr><% } %>
+        </tbody>
+      </table>
+    </div>
+    <% if (products.length) { %>
+      <div class="form-actions">
+        <button type="submit">Salvar todas as alteracoes</button>
+      </div>
+    <% } %>
+  </form>
+  <% products.forEach((product) => { %>
+    <form id="delete-product-<%= product.id %>" action="/products/<%= product.id %>/delete" method="post">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    </form>
+  <% }) %>
+</section>
+<%- include('partials/footer') %>

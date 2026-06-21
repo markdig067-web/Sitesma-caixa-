@@ -1,0 +1,74 @@
+<%- include('partials/header') %>
+<section class="page-title">
+  <div>
+    <p class="muted">Visao geral</p>
+    <h1>Controle de caixa</h1>
+  </div>
+  <a class="button" href="/sales/new">Registrar venda</a>
+</section>
+
+<section class="stats-grid">
+  <article class="stat">
+    <span>Caixa</span>
+    <strong><%= openCash ? 'Aberto' : 'Fechado' %></strong>
+    <p><%= openCash ? `Abertura: ${money(openCash.opening_amount)}` : 'Abra o caixa para vender' %></p>
+  </article>
+  <article class="stat">
+    <span>Vendas hoje</span>
+    <strong><%= stats.sales_count %></strong>
+    <p><%= money(stats.sales_total) %></p>
+  </article>
+  <article class="stat">
+    <span>Estoque baixo</span>
+    <strong><%= lowStock.length %></strong>
+    <p>Produtos no limite minimo</p>
+  </article>
+</section>
+
+<section class="grid two">
+  <article class="panel">
+    <div class="panel-head">
+      <h2>Ultimas vendas</h2>
+      <a href="/reports">Ver relatorio</a>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>ID</th><th>Total</th><th>Pagamento</th><th>Hora</th></tr></thead>
+        <tbody>
+          <% recentSales.forEach((sale) => { %>
+            <tr>
+              <td>#<%= sale.id %></td>
+              <td><%= money(sale.total) %></td>
+              <td><%= sale.payment_method %></td>
+              <td><%= new Date(sale.created_at).toLocaleString('pt-BR') %></td>
+            </tr>
+          <% }) %>
+          <% if (!recentSales.length) { %><tr><td colspan="4">Nenhuma venda registrada.</td></tr><% } %>
+        </tbody>
+      </table>
+    </div>
+  </article>
+
+  <article class="panel">
+    <div class="panel-head">
+      <h2>Estoque baixo</h2>
+      <a href="/replenishment">Ver reposicao</a>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Produto</th><th>Estoque</th><th>Minimo</th></tr></thead>
+        <tbody>
+          <% lowStock.forEach((product) => { %>
+            <tr>
+              <td><%= product.name %></td>
+              <td><%= product.stock %></td>
+              <td><%= product.min_stock %></td>
+            </tr>
+          <% }) %>
+          <% if (!lowStock.length) { %><tr><td colspan="3">Tudo certo por aqui.</td></tr><% } %>
+        </tbody>
+      </table>
+    </div>
+  </article>
+</section>
+<%- include('partials/footer') %>
